@@ -1,0 +1,188 @@
+﻿conkywin - how to write widgets
+================================
+
+A widget = one text file with the extension .conf, saved in UTF-8.
+Put it next to conkywin.exe. Changes apply by themselves in ~2 seconds.
+
+------------------------------------------------------------------
+1. FILE STRUCTURE
+------------------------------------------------------------------
+  # a comment (only above TEXT)
+  setting = value
+  setting = value
+
+  TEXT
+  the widget text, one line = one line on screen, with ${variables}
+
+  Above the word TEXT: settings. Below it: what is drawn.
+
+  Minimal example:
+
+    alignment = top_right
+    gap_x = 20
+    gap_y = 20
+    background_alpha = 140
+
+    TEXT
+    CPU: ${cpu}%   RAM: ${mem}%
+
+------------------------------------------------------------------
+2. SETTINGS
+------------------------------------------------------------------
+  Position
+    alignment         top_left (default), top_right, bottom_left, bottom_right,
+                      top_middle, bottom_middle, middle_left, middle_right,
+                      middle_middle
+    gap_x, gap_y      distance from the screen edge in pixels (default 20, 20)
+    monitor           monitor number: 0, 1, 2... (default: main monitor)
+    layer             bottom (default: under all windows), top (always on top),
+                      normal (do not change window order)
+
+  Size and look
+    minimum_width     minimum widget width in pixels (the widget grows
+    minimum_height    automatically to fit the text)
+    padding           inner space in pixels (default 10)
+    margin            INVISIBLE border around the widget in pixels (default 0)
+    font              "Name Size [bold] [italic]", default "Consolas 10"
+                      examples: Consolas 10   |   Segoe UI 12 bold
+    default_color     text color: #RRGGBB or a name (default #DDDDDD)
+    background        background color (default #000000)
+    background_alpha  0 = transparent ... 255 = solid (default 0)
+
+  Behavior
+    update_interval   seconds between updates: 1 (default), 0.5, 0.04 ...
+                      (minimum 0.03). Larger = less CPU.
+    click_through     yes (default): clicks pass through the widget to the desktop
+    block_icons       yes: the widget area (including margin) is "solid" - desktop
+                      icons cannot be dropped under it, clicks there do nothing.
+                      Overrides click_through.
+    locale            language of dates and number format: en-US, ru-RU ...
+                      (default: your Windows language)
+
+  Weather (only for widgets with ${weather_...})
+    weather_city      city name, e.g. Moscow, London, "New York" (default London)
+    weather_units     metric (default) or imperial
+
+------------------------------------------------------------------
+3. TEXT RULES
+------------------------------------------------------------------
+  - A variable looks like ${name} or ${name argument}. Names are not
+    case-sensitive. Unknown names show as ${name}?
+  - ${color ...} and ${font ...} work from that place until changed, also on the
+    next lines. Reset: ${color} and ${font} (without arguments).
+  - Different fonts can be mixed in one line; they share one baseline.
+  - Everything outside ${...} is plain text.
+
+------------------------------------------------------------------
+4. LOOK AND LAYOUT
+------------------------------------------------------------------
+  ${color #55AAFF}        change text color (also bars, dividers, visualizer)
+  ${color}                back to default_color
+  ${font Segoe UI 14 bold} change font from here;  ${font} = back to the widget font
+  ${alignr}               align the rest of the line to the right edge
+  ${goto 150}             next item starts 150 px from the left edge (columns)
+  ${hr}                   horizontal divider line (use it alone on a line;
+                          color = current ${color})
+
+  Bars (value 0-100%, number = width in pixels, default 100):
+  ${cpubar 200}           CPU load bar
+  ${membar 200}           RAM usage bar
+  ${fsbar C: 200}         disk usage bar for drive C:
+
+------------------------------------------------------------------
+5. VARIABLES
+------------------------------------------------------------------
+  CPU and memory
+    ${cpu}              CPU load, %
+    ${cpu_freq}         current CPU speed (e.g. 3.40 GHz)
+    ${cpu_name}         CPU model name
+    ${mem}              RAM used, %
+    ${memused} ${memfree} ${memtotal}      RAM in MiB/GiB
+
+  System
+    ${hostname}  ${user}  ${uptime}
+    ${time %H:%M:%S}    date/time. Codes: %H hour 24h, %I hour 12h, %M min,
+                        %S sec, %d day, %e day no zero, %m month, %Y year,
+                        %y year 2 digits, %A weekday, %a short weekday,
+                        %B month name, %b short month, %p AM/PM.
+                        Example: ${time %A, %d %B %Y}
+
+  Disks (argument = drive letter)
+    ${fs_used C:}  ${fs_free C:}  ${fs_size C:}  ${fs_perc C:}
+
+  Network
+    ${net_down}  ${net_up}      speed (all adapters). Optional: part of the adapter
+                                name, e.g. ${net_down Ethernet}
+    ${ip}                       local IPv4 address (optional adapter name)
+    ${ping 8.8.8.8}             ping time, refreshed every 5 seconds
+
+  Top processes (same-name processes are summed, e.g. all chrome.exe)
+    ${top_cpu name 1}  ${top_cpu cpu 1}  ${top_cpu mem 1}
+    ${top_mem name 1}  ${top_mem mem 1}  ${top_mem cpu 1}
+        1 = first place, 2 = second ... Fields: name, cpu (%), mem, count.
+
+  Weather (needs weather_city in the settings, internet; updates every 15 min)
+    ${weather_temp}  ${weather_feels}  ${weather_desc}  ${weather_humidity}
+    ${weather_wind}  ${weather_icon}  ${weather_city}
+    ${weather_day 1 name}   day forecast: 0 = today, 1-3 = next days.
+                            Fields: name, desc, icon, hi, lo
+    Tip: draw the icon with ${font Segoe UI Symbol 30}${weather_icon}${font}
+
+  Now playing (whatever plays sound on this PC)
+    ${now_title}        song / video title      ${now_title 34} = cut to 34 chars
+    ${now_artist}  ${now_track}  ${now_app}     artist, track, program name
+    ${now_state}        Playing or Idle
+
+  Audio visualizer (like cava)
+    ${viz 284 40 32}    width, height (px), number of bars. Default 100 32 24.
+                        Use update_interval = 0.04 for smooth movement.
+
+  Clickable buttons
+    ${link Notepad|notepad.exe}
+    ${link My folder|"C:\My Files"}
+    ${link Site|https://www.example.com}
+        Left click starts a program, opens a folder, file or web page.
+        Quote paths with spaces. Arguments go after the program:
+        ${link Edit|notepad.exe C:\notes.txt}
+        Widgets with links are clickable automatically.
+
+  Your own commands
+    ${exec command}         runs the command every update, shows the FIRST line
+    ${execi 30 command}     same, but only every 30 seconds (better for heavy ones)
+
+------------------------------------------------------------------
+6. EXAMPLES
+------------------------------------------------------------------
+  A. Two fonts and a bar
+    alignment = top_right
+    gap_x = 20
+    gap_y = 20
+    minimum_width = 260
+    font = Consolas 10
+    background_alpha = 150
+    margin = 6
+    block_icons = yes
+
+    TEXT
+    ${font Segoe UI 14 bold}${color #55AAFF}MY PC
+    ${font}${color #FFFFFF}CPU${alignr}${cpu}%
+    ${color #55AAFF}${cpubar 240}
+
+  B. Columns with goto
+    TEXT
+    ${color #8AA4C0}Host${goto 100}${color #FFFFFF}${hostname}
+    ${color #8AA4C0}User${goto 100}${color #FFFFFF}${user}
+
+  C. Several widgets without overlap
+    widget 1:  gap_y = 20      (height ~120 px)
+    widget 2:  gap_y = 150     (so it starts below widget 1)
+    Widgets are NOT stacked automatically.
+
+------------------------------------------------------------------
+7. QUESTIONS
+------------------------------------------------------------------
+  Text looks cut / widget too wide?   Use shorter text or ${now_title 30}.
+  Widget does not update?             Check update_interval and conkywin.log.
+  Drive D: shows n/a?                 The drive does not exist or is not ready.
+  Where are errors written?           conkywin.log next to conkywin.exe.
+  How do I hide a widget?             Delete its .conf (or move it out of the folder).
