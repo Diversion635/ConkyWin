@@ -1,17 +1,23 @@
-@echo off
-cd /d "%~dp0"
-set CSC=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe
-if not exist "%CSC%" goto nocsc
-"%CSC%" /nologo /target:winexe /platform:x86 /optimize+ /out:conkywin.exe /r:System.Drawing.dll conkywin.cs
-if errorlevel 1 goto fail
-echo.
-echo OK: conkywin.exe created
-goto end
-:nocsc
-echo csc.exe not found. Install .NET Framework 4.x (for Win7 SP1 up to 4.8).
-goto end
-:fail
-echo.
-echo BUILD FAILED. Send the text above to the developer.
-:end
-pause
+# BLOCK: CPU load/speed and RAM
+alignment = top_right
+gap_x = 20
+gap_y = 150
+minimum_width = 300
+update_interval = 2
+locale = en-US
+font = Consolas 10
+default_color = #D0D0D0
+background = #000000
+background_alpha = 150
+padding = 10
+margin = 6
+block_icons = yes
+layer = bottom
+
+TEXT
+${font Segoe UI 11 bold}${color #55AAFF}${icon cpu}${goto 24}CPU & MEMORY
+${font}${color #8AA4C0}CPU load${color #FFFFFF}${alignr}${cpu}%
+${color #55AAFF}${cpubar 280}
+${color #8AA4C0}CPU speed${color #FFFFFF}${alignr}${cpu_freq}
+${color #8AA4C0}RAM${color #FFFFFF}${alignr}${memused} / ${memtotal}  (${mem}%)
+${color #55AAFF}${membar 280}
